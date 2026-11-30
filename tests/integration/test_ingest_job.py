@@ -9,7 +9,7 @@ from sqlalchemy import func, select
 
 from consumershield.config import Settings
 from consumershield.db.ingest_jobs import IngestRepository
-from consumershield.db.models import Document, IngestItem, IngestJob, ParseFailure
+from consumershield.db.models import Chunk, Document, IngestItem, IngestJob, ParseFailure
 from consumershield.db.session import make_engine, make_sessionmaker
 from consumershield.llm.gateway import FakeLLM, LLMError, LLMGateway
 from consumershield.workers.ingest import Pace, ingest_document
@@ -38,7 +38,10 @@ async def world(database_url, tmp_path):
             await session.execute(table.__table__.delete())
         await session.commit()
 
-    (tmp_path / "fees.md").write_text("# Fee rules\n\nFees change in 2024.", encoding="utf-8")
+    (tmp_path / "fees.md").write_text(
+        "# Fee rules\n\nFees change in 2024.",
+        encoding="utf-8",
+    )
     (tmp_path / "broken.pdf").write_bytes(b"this is not a pdf")
 
     def record(name: str, **changes) -> dict:
@@ -101,6 +104,7 @@ async def test_a_document_is_ingested_once_however_often_its_job_runs(world):
     assert await ingest_document(ctx, first) == "done"
 
     done = await world["item"](first)
+
     assert (done.status, done.attempts, done.pages, done.error) == (
         "done",
         1,
@@ -202,3 +206,30 @@ async def test_a_document_that_keeps_killing_the_worker_is_given_up(world):
     assert await ingest_document(ctx, item_id) == "failed"
     assert "never finished" in (await world["item"](item_id)).error
     assert await world["count"](Document) == 0
+
+
+async def test_chunks_are_saved_when_extraction_fails_and_updated_later(world):
+    ctx, llm = world["ctx"], world["llm"]
+    _, (first,) = await world["queue"](world["record"]("fees.md"))
+
+    llm.script = ["not json"] * 3
+
+    assert await ingest_document(ctx, first) == "failed"
+    assert (await world["item"](first)).error.startswith("extract: ")
+
+    chunks = await world["count"](Chunk)
+    assert chunks >= 1
+
+    _, (again,) = await world["queue"](world["record"]("fees.md"))
+
+    llm.script = [GOOD]
+    ctx["gateway"] = LLMGateway([llm], sleep=no_sleep)
+
+    assert await ingest_document(ctx, again) == "done"
+
+    async with ctx["sessionmaker"]() as session:
+        chunk = await session.scalar(select(Chunk))
+
+    assert chunk.metadata_["kind"] == "circular"
+    assert chunk.page_no == 1
+    assert await world["count"](Chunk) == chunks

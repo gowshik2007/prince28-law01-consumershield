@@ -1,6 +1,6 @@
-ConsumerShield — Development Notes
+﻿ConsumerShield â€” Development Notes
 This file records implementation work, verification results, and deployment evidence from Day 1 onward.
-Day 1 — Project foundation and FastAPI skeleton
+Day 1 â€” Project foundation and FastAPI skeleton
 Project setup
 - Initialized the Python project using uv.
 - Created the src layout for the ConsumerShield package.
@@ -35,7 +35,7 @@ Result
 - Sample data added.
 - Quality checks and secret scanning configured.
 - Initial API test coverage established.
-Day 2 — Database migrations
+Day 2 â€” Database migrations
 Migration history
 5ce2b0a92557 -> 13e79d5f23f5 (head), add GIN index on metadata
 <base> -> 5ce2b0a92557, create documents and pages
@@ -46,7 +46,7 @@ Verification
 - Alembic current revision recorded during intermediate verification: 5ce2b0a92557.
 - Upgrade head: Successful.
 - Alembic history: Both migrations verified.
-Day 3 — PostgreSQL and idempotent loader
+Day 3 â€” PostgreSQL and idempotent loader
 Loader verification
 First load:
 records=5 inserted=5 updated=0 unchanged=0
@@ -62,7 +62,7 @@ Result
 - SHA-256 fingerprints detected modified records.
 - Original data restored successfully.
 - All database operations run inside one transaction.
-Day 4 — Docker, Compose and tests
+Day 4 â€” Docker, Compose and tests
 Docker image
 docker run --rm consumershield:dev id
 uid=999(app) gid=999(app)
@@ -97,7 +97,7 @@ Result
 - Compose starts the API, PostgreSQL and Redis services.
 - Database readiness is verified.
 - Unit and integration test suites pass.
-Day 5 — Live deployment, monitoring and rollback
+Day 5 â€” Live deployment, monitoring and rollback
 Production
 - Live URL: https://consumershield-82yz.onrender.com
 - CI run (PR #4): https://github.com/gowshik2007/prince28-law01-consumershield/actions/runs/44699995646
@@ -138,15 +138,15 @@ Monitoring
 Cold start improvement
 - Render free services can spin down after inactivity.
 - An always-on paid instance avoids free-instance spin-down and reduces cold starts.
-Day 6 — EXPLAIN and GIN index
+Day 6 â€” EXPLAIN and GIN index
 Query used
 python -m uv run python scripts/explain.py product_category "E-commerce goods and services"
-EXPLAIN output — Normal planner
+EXPLAIN output â€” Normal planner
 Seq Scan on documents (cost=0.00..11.00 rows=1 width=36) (actual time=0.814..0.817 rows=1.00 loops=1)
 Filter: (metadata @> '{"product_category": "E-commerce goods and services"}'::jsonb)
 Rows Removed by Filter: 4
 Execution Time: 0.846 ms
-EXPLAIN output — Sequential scan disabled
+EXPLAIN output â€” Sequential scan disabled
 Bitmap Heap Scan on documents (cost=12.81..16.82 rows=1 width=36) (actual time=2.038..2.039 rows=1.00 loops=1)
 Recheck Cond: (metadata @> '{"product_category": "E-commerce goods and services"}'::jsonb)
 Heap Blocks: exact=1
@@ -162,7 +162,7 @@ Result
 - Confirmed the GIN index is usable.
 - Verified JSONB metadata filtering.
 - Observed that the sequential scan was faster for the small five-record dataset.
-Final deployment verification — November 20, 2026
+Final deployment verification â€” November 20, 2026
 Latest deployment
 - Latest successful main CD run: https://github.com/gowshik2007/prince28-law01-consumershield/actions/runs/44713447660
 - Final deployed Git SHA: ce50414c457658f9bfb59e12bd6bc78a1344457c
@@ -177,7 +177,7 @@ Final status
 - UptimeRobot-compatible HEAD health check verified.
 - Rollback and roll-forward drill completed.
 - Production deployment reports the expected Git SHA.
-Day 6 — Corpus downloader and dataset verification
+Day 6 â€” Corpus downloader and dataset verification
 Downloader implementation
 - Downloader CLI: scripts/fetch.py.
 - Download implementation: src/consumershield/ingest/fetch.py.
@@ -188,7 +188,7 @@ Downloader implementation
 - Raw downloaded files are excluded from Git.
 - Pre-commit checks passed, including secret scanning.
 Registered dataset
-- Dataset: Open India Law — Central Indian Legislation Dataset.
+- Dataset: Open India Law â€” Central Indian Legislation Dataset.
 - Format: Parquet.
 - Source URL: https://oss-data-in.vaquill.ai/v2026.08.1/in_central_legislation.parquet
 - Dataset licence recorded in source register: CC BY 4.0.
@@ -246,7 +246,7 @@ Remaining work
 - Record measured download and processing capacity in docs/CAPACITY.md.
 - Answer the four capacity-planning questions in docs/CAPACITY.md.
 - If partial-download recovery is a strict requirement, perform and document a separate interruption test.
-Day 6 — verified update (23 November 2026)
+Day 6 â€” verified update (23 November 2026)
 - Processed 96 unique CCPA order-listing metadata records into data/processed/ccpa_orders_metadata.jsonl.
 - Original CCPA metadata remains preserved under data/raw/ccpa-orders/.
 - These records are listing metadata only; full order documents were not downloaded.
@@ -262,7 +262,7 @@ Actual interruption and resume test (23 November 2026)
 - Final file size: 8,388,608 bytes.
 - SHA-256: matched the expected complete payload.
 - Result: PASSED using a local HTTP test server. No production corpus files were changed.
-Day 7 — Document parsing and first corpus batch
+Day 7 â€” Document parsing and first corpus batch
 Parser implementation
 - Added PDF parsing using PyMuPDF and pypdf.
 - Added HTML parsing using Trafilatura.
@@ -336,24 +336,492 @@ Manual inspection
 - Companies Act: 546 pages, 93 tables and 1,573,723 characters.
 - Customs Tariff Act: 712 pages, 601 tables and 1,803,883 characters.
 - Income-tax Act: 1,288 pages, 20 tables and 3,692,599 characters.
-Parser comparison observations
-- data/raw/007-Document_Parsing_PDFs_HTML_Tables_OCR.pdf: PyMuPDF extracted 15432 characters and 12 tables in 2.391s; pypdf extracted 14850 characters and 2 tables in 0.324s. Character counts alone do not establish extraction quality; inspect the actual content.
-- data/raw/department-of-consumer-affairs/e-commerce-rules-1732703966-4db15cc1.pdf: PyMuPDF extracted 36222 characters and 0 tables in 1.231s; pypdf extracted 35818 characters and 0 tables in 1.221s. Character counts alone do not establish extraction quality; inspect the actual content.
-- data/raw/department-of-consumer-affairs/cp-act-2019-1732700731-e507b033.pdf: PyMuPDF extracted 127405 characters and 0 tables in 0.562s; pypdf extracted 127785 characters and 0 tables in 0.648s. Character counts alone do not establish extraction quality; inspect the actual content.
-- data/raw/central-consumer-protection-authority/ccpa-notification-1732707665-3103f017.pdf: PyMuPDF extracted 37013 characters and 0 tables in 1.322s; pypdf extracted 36485 characters and 0 tables in 1.176s. Character counts alone do not establish extraction quality; inspect the actual content.
-- data/raw/sample-scanned.pdf: PyMuPDF extracted 0 characters and 0 tables in 0.044s; pypdf extracted 0 characters and 0 tables in 0.004s. Character counts alone do not establish extraction quality; inspect the actual content.
-- data/processed/capacity_test_corpus.pdf: PyMuPDF extracted 430983 characters and 0 tables in 0.972s; pypdf extracted 426913 characters and 0 tables in 1.605s. Character counts alone do not establish extraction quality; inspect the actual content.
-- data/raw/Fitness Journal.html: Trafilatura extracted 383 characters and 0 tables in 0.039s; Plain tag-stripping extracted 1337 characters and 0 tables in 0.007s. Character counts alone do not establish extraction quality; inspect the actual content.
-- data/raw/sample-table-no-gridlines.pdf: PyMuPDF extracted 555 characters and 0 tables in 0.027s; pypdf extracted 539 characters and 0 tables in 0.017s. Character counts alone do not establish extraction quality; inspect the actual content.
-- data/raw/sample-multipage.pdf: PyMuPDF extracted 7096 characters and 0 tables in 0.072s; pypdf extracted 6811 characters and 0 tables in 0.112s. Character counts alone do not establish extraction quality; inspect the actual content.
-- data/raw/sample-scanned-table.pdf: PyMuPDF extracted 0 characters and 0 tables in 0.048s; pypdf extracted 0 characters and 0 tables in 0.002s. Character counts alone do not establish extraction quality; inspect the actual content.
-Corpus limitation
+
+### Parser comparison observations
+
+- `data/raw/007-Document_Parsing_PDFs_HTML_Tables_OCR.pdf`: PyMuPDF extracted 15432 characters and 12 tables in 2.578s; pypdf extracted 14850 characters and 2 tables in 0.313s. Character counts alone do not establish extraction quality; inspect the actual content.
+- `data/raw/department-of-consumer-affairs/e-commerce-rules-1732703966-4db15cc1.pdf`: PyMuPDF extracted 36222 characters and 0 tables in 1.591s; pypdf extracted 35818 characters and 0 tables in 1.326s. Character counts alone do not establish extraction quality; inspect the actual content.
+- `data/raw/department-of-consumer-affairs/cp-act-2019-1732700731-e507b033.pdf`: Both parsers extracted almost identical readable legal content, including the Act title, Chapter I and Section 1. PyMuPDF extracted 127405 characters in 0.563s; pypdf extracted 127785 characters in 0.778s. PyMuPDF had slightly cleaner line formatting and was faster. The additional 380 characters from pypdf did not demonstrate a meaningful quality advantage.
+- `data/raw/central-consumer-protection-authority/ccpa-notification-1732707665-3103f017.pdf`: PyMuPDF extracted 37013 characters and 0 tables in 1.134s; pypdf extracted 36485 characters and 0 tables in 1.309s. Character counts alone do not establish extraction quality; inspect the actual content.
+- `data/processed/capacity_test_corpus.pdf`: PyMuPDF extracted 430983 characters and 0 tables in 0.951s; pypdf extracted 426913 characters and 0 tables in 1.796s. Character counts alone do not establish extraction quality; inspect the actual content.
+- `data/raw/Fitness Journal.html`: Trafilatura extracted 383 characters and 0 tables in 0.040s; Plain tag-stripping extracted 1337 characters and 0 tables in 0.007s. Character counts alone do not establish extraction quality; inspect the actual content.
+- `data/raw/sample-table-no-gridlines.pdf`: PyMuPDF extracted 555 characters and 0 tables in 0.025s; pypdf extracted 539 characters and 0 tables in 0.017s. Character counts alone do not establish extraction quality; inspect the actual content.
+- `data/raw/sample-multipage.pdf`: PyMuPDF extracted 7096 characters and 0 tables in 0.075s; pypdf extracted 6811 characters and 0 tables in 0.126s. Character counts alone do not establish extraction quality; inspect the actual content.
+- `data/raw/sample-scanned.pdf`: PyMuPDF extracted 0 characters and 0 tables in 0.038s; pypdf extracted 0 characters and 0 tables in 0.004s. Character counts alone do not establish extraction quality; inspect the actual content.
+- `data/raw/sample-scanned-table.pdf`: PyMuPDF extracted 0 characters and 0 tables in 0.050s; pypdf extracted 0 characters and 0 tables in 0.002s. Character counts alone do not establish extraction quality; inspect the actual content.
+
+### Corpus limitation
 - Available PDF files in data/: 12.
 - Available HTML files in data/: 1.
 - Files compared in this run: 10.
 - HTML parser comparison has been tested using Fitness Journal.html.
-- The ten-file requirement remains incomplete because fewer than ten suitable PDF/HTML files are currently available in data/.
-- The available test files are not the original separate 364-file corpus mentioned in the exercise.
+
+- The ten-file comparison requirement is complete: 9 PDFs and 1 HTML file were compared.
+- The original separate 364-file corpus was not available; public sample PDFs were used to complete the ten-file comparison.
+
+## D07 - Parsing my corpus
+
+### D07 - Parsing my corpus
+
+- Files in the manifest: 1,569 (including 1 source Parquet dataset) - parsed: 1,568 - failed: 0 - pages in Postgres: 29,227.
+- Parsing coverage: 100% of 1,568 individual Act documents (excluding the source Parquet entry).
+
+### Failures by reason
+
+| Reason | Files | What I did |
+|---|---:|---|
+| None | 0 | No parse failures were recorded; no retry or fix was required. |
+
+- The one I fixed: None. No individual file failure was recorded.
+
+### What I saw when I read my parsed pages
+
+- A page where the heading path is right: Abkari, Bengal Act, 1840, page 2, Section XI.
+- Something that came out wrong: Abkari, Calcutta, 1849, page 2 contains Sections IV and IX, but the heading path identifies only Section IV.
+- A table: The Customs Tariff Act, 1975, page 1. The extracted content uses loose text with pipe separators, not a Markdown grid.
+
+### My parser choice
+
+- For PDFs I use PyMuPDF because the 007 sample PDF produced 15,432 characters and 12 tables, compared with pypdf's 14,850 characters and 2 tables.
+- PyMuPDF extracted more table content in that comparison, although pypdf was faster (0.287 seconds versus 2.333 seconds).
+- A kind of document neither parser handles well: scanned/image-only PDFs without an embedded text layer; both require OCR.
+
+### One thing that went wrong today, and how I fixed it
+
+- The Neon database hostname temporarily failed DNS resolution during a parser retry.
+- I checked DNS resolution, waited for connectivity to recover, and reran the parser successfully. The second run confirmed 1,568 documents already parsed and zero failures.
+
+English vs Tamil token experiment:
+
+- Hi (baseline): 233 tokens
+- English message: 241 tokens
+- Tamil message: 255 tokens
+- English message tokens: 8
+- Tamil message tokens: 22
+- Tamil needs 2.75 times more tokens than English.
+
+### Off-topic test
+
+- Question: Who won the 2011 cricket world cup?
+- Result: Model replied "I am not sure."
+- Expected: Decline off-topic questions in one sentence.
+- Observation: It declined, but did not explain that cricket is outside ConsumerShield's subject.
+
+### Known-answer test 1
+
+- Question: What is the time limit for filing a consumer complaint under the Consumer Protection Act, 2019?
+- Expected: Two years from the date the cause of action arises.
+- Result: Model answered correctly (two years).
+- Observation: Correct answer, but it was generated using Groq fallback.
+
+### Known-answer test 2
+
+- Question: Can a consumer complaint be filed after two years?
+- Expected: Yes, if the District Commission is satisfied that there was sufficient cause for the delay.
+- Result: Model mentioned a possible extension but described it too narrowly.
+- Observation: Partially correct; needs more precise legal explanation.
+
+### Usage and billing verification
+
+- `/v1/usage` successfully displays daily calls, errors, fallbacks, tokens and estimated cost.
+- Neon `llm_calls` table records individual provider attempts.
+- Failed Gemini calls have `status=error`, `tokens_in=0`, `tokens_out=0` and `cost_inr=0`.
+- Successful Groq fallback calls have `status=ok` and `fallback_used=true`.
+- Latency and estimated cost are recorded.
+- Current estimated total cost: Rs 0.185.
+
+## Day 08 â€” LLM gateway, fallback, streaming and usage tracking
+
+### Part 1â€“4: LLM gateway and chat API
+
+- Configured Gemini as the primary LLM provider.
+- Configured Groq as the fallback provider.
+- Added LLM settings to `config.py`, `.env` and `.env.example`.
+- Added `httpx` for API requests.
+- Added the `LlmCall` database model and Alembic migration.
+- Implemented the LLM gateway with retry, fallback, circuit breaker and streaming support.
+- Added `FakeLLM` for testing without real API calls.
+- Added LLM usage recording and daily usage summaries.
+- Created `prompts/chat_system_v1.md`.
+- Implemented POST `/v1/chat` with streaming and JSON responses.
+- Implemented GET `/v1/usage`.
+- Added `scripts/ask.py` for testing the chat API.
+
+### Tests and quality checks
+
+- Gateway unit tests: 19 passed.
+- Chat API tests: 7 passed.
+- Full test suite: 78 passed.
+- Ruff lint: all checks passed.
+- Ruff formatting: 66 files already formatted after formatting.
+- Local integration test requiring `TEST_DATABASE_URL` was skipped.
+
+### Local chat verification
+
+- Streaming response successfully tested.
+- JSON response successfully tested.
+- Gemini failures correctly triggered Groq fallback.
+- Request IDs were recorded in the logs.
+- Successful chat requests returned HTTP 200.
+- An earlier consumer-rights question produced:
+  - First words after: 8.48 seconds.
+  - Total time: 9.20 seconds.
+  - Input tokens: 247.
+  - Output tokens: 476.
+  - Provider: Groq fallback.
+
+### Part 5: Break it on purpose
+
+#### Tokens: English against Tamil
+
+| Message | Tokens in |
+|---|---:|
+| "Hi" (baseline: mostly my system prompt) | 233 |
+| English refund sentence | 241 |
+| Same refund sentence in Tamil | 255 |
+
+- English message tokens: 241 âˆ’ 233 = 8.
+- Tamil message tokens: 255 âˆ’ 233 = 22.
+- Tamil message needs approximately 2.75 times the tokens of English.
+
+#### What the model does without my documents
+
+- Question: "Will the seller refund me if I complain today?"
+- The model admitted it could not know the particular seller's decision.
+- Its response began: "I'm not sure whether this particular seller will refund you if you complain today."
+- It then provided general guidance about return policies and complaint options.
+
+**Off-topic test**
+
+- Question: "Who won the 2011 cricket world cup?"
+- Result: Model replied "I am not sure."
+- Expected: Decline off-topic questions in one sentence.
+- Observation: It declined, but did not explain that cricket is outside ConsumerShield's subject.
+
+**Known-answer test 1**
+
+- Question: What is the time limit for filing a consumer complaint under the Consumer Protection Act, 2019?
+- Expected: Two years from the date the cause of action arises.
+- Result: Model answered correctly (two years).
+- Observation: Correct answer, but it was generated using Groq fallback.
+
+**Known-answer test 2**
+
+- Question: Can a consumer complaint be filed after two years?
+- Expected: Yes, if the District Commission is satisfied that there was sufficient cause for the delay.
+- Result: Model mentioned a possible extension but described it too narrowly.
+- Observation: Partially correct; needs more precise legal explanation.
+
+#### Fallback and circuit breaker
+
+- Temporarily changed the primary model to `gemini-no-such-model`.
+- Restarted the application.
+- First three requests attempted Gemini and received HTTP 404 errors.
+- Groq successfully answered all four requests.
+- On the fourth request, the Gemini error stopped appearing in the logs because the circuit breaker was open.
+- Waited 30 seconds.
+- After the wait, Gemini was attempted again, demonstrating the half-open recovery attempt.
+- The test model was replaced with the original configured value: `gemini-3.8-flash`.
+- After restoring it, Gemini returned HTTP 429 Too Many Requests.
+- Groq continued answering successfully.
+
+**Result**
+
+- Fallback mechanism: Passed.
+- Circuit breaker opening: Passed.
+- Half-open retry: Observed.
+- Successful Gemini recovery: Not confirmed because of HTTP 429 rate limiting.
+
+#### The bill
+
+**`/v1/usage` verification**
+
+| Metric | Value |
+|---|---:|
+| Date | 2026-11-25 |
+| Calls | 30 |
+| Errors | 14 |
+| Fallbacks | 16 |
+| Input tokens | 3,940 |
+| Output tokens | 5,507 |
+| Estimated cost | â‚¹0.185 |
+
+**Neon database verification**
+
+- Queried the latest 15 records from `llm_calls`.
+- Failed Gemini calls were recorded with `status=error`.
+- Failed Gemini calls had zero input and output tokens.
+- Failed Gemini calls had zero estimated cost.
+- Successful Groq calls were recorded with `status=ok`.
+- Groq fallback calls had `fallback_used=true`.
+- Latency and estimated cost were recorded.
+
+**Result**
+
+- `/v1/usage` successfully displays daily usage.
+- Neon records individual provider attempts.
+- Estimated total cost: Rs 0.185.
+
+### Part 6: Ship it
+
+#### Docker image
+
+- Added `COPY --chown=app:app prompts ./prompts` immediately after the data COPY instruction in the Dockerfile.
+- This ensures the prompt directory is included in the Docker image.
+
+#### Render environment variables
+
+- Added `GEMINI_API_KEY` to the Render service environment.
+- Added `GROQ_API_KEY` to the Render service environment.
+- Used the same values as the local `.env` file.
+- API keys were not added to GitHub Secrets.
+
+#### Local and live performance
+
+- Primary: `gemini-3.8-flash` (Gemini).
+- Fallback: `openai/gpt-oss-20b` (Groq).
+
+- First question on my laptop:
+  - First words after: 8.48 seconds.
+  - Total: 9.20 seconds.
+  - Tokens in: 247.
+  - Tokens out: 476.
+  - Cost: To be confirmed from the recorded call.
+
+- Same question on my live URL (second, awake request):
+  - First words after: Pending deployment test.
+  - Day 1 target: under 1.5 seconds.
+
+#### Deployment verification
+
+- Dockerfile updated to include the prompts directory.
+- Render environment variables saved.
+- Git commit and push: Pending.
+- Pull request and CI checks: Pending.
+- Merge to main: Pending.
+- Production deployment: Pending.
+- Live `/health` verification: Pending.
+- Live chat streaming test: Pending.
+- Live `/v1/usage` verification: Pending.
+
+#### One thing that went wrong today, and how I fixed it
+
+- The intentionally invalid Gemini model returned HTTP 404.
+- The circuit breaker stopped repeatedly calling the failed primary provider.
+- Groq successfully handled fallback requests.
+- After restoring the original Gemini model, Gemini returned HTTP 429 because of rate limiting.
+- The application continued working through Groq fallback.
+
+### Final Day 08 status
+
+- LLM gateway implemented.
+- Gemini and Groq configured.
+- Streaming and JSON chat endpoints tested.
+- Usage tracking implemented and verified.
+- Fallback and circuit breaker tested.
+- Neon usage records verified.
+- Dockerfile updated to include prompts.
+- Render API keys configured.
+- Final deployment and live URL testing remain pending.
+
+### Live production streaming test
+
+- Production endpoint: `https://consumershield-82yz.onrender.com/v1/chat`
+- Test question: What rights does a consumer have under the Consumer Protection Act 2019?
+- Provider: Groq
+- Model: `openai/gpt-oss-20b`
+- First words latency: **1.40 seconds**
+- Total response time: **1.62 seconds**
+- Input tokens: 247
+- Output tokens: 349
+- Cost: â‚¹0.011706
+- Attempts: 1
+- Fallback used: Yes
+
+**Result:** Live streaming successfully returned a response. The LLM gateway, fallback mechanism, and production usage tracking were verified.
+
+## Prompt comparison
+
+| Prompt | Accuracy | Correct | Misses |
+|---|---:|---:|---:|
+| classify_v1 | 55.0% | 11/20 | 9 |
+| classify_v2 | 95.0% | 19/20 | 1 |
+| classify_v3 | 100.0% | 20/20 | 0 |
+| classify_v4 | 100.0% | 20/20 | 0 |
+
+## Extraction trial â€” extract_v1
+
+- The Companies Act, 2013: the extracted `year` is null even though 2013 is explicit in the document title.
+- The Code of Civil Procedure, 1908: the extracted `year` is null. The DocMeta schema currently rejects years before 1950, so the valid year 1908 cannot be stored.
+
+## Day 09 â€” Versioned prompts and metadata extraction
+
+### Question router
+
+- Evaluation set: 20 questions.
+- `classify_v1`: 55% (11/20).
+- `classify_v2`: 95% (19/20).
+- `classify_v3`: 100% (20/20).
+- `classify_v4`: 100% (20/20).
+- Final prompt: `classify_v4`.
+- Final prompt change: explicitly routes questions about legal provisions, consumer rights, remedies, and consumer-law decisions to `docs` when the collected documents can answer them.
+- Remaining incorrect questions in the best version: None (20/20).
+- Input tokens per question and comparison cost: Not recorded by the comparison script or found in the usage database.
+
+### Metadata extraction
+
+- Prompt version: `extract_v1`.
+- Metadata records verified in the documents table: 63.
+- Stored extraction errors among those records: 0.
+- Neon usage records: 86 successful model calls and 60 failed model calls.
+- Successful-call input tokens: 232,227.
+- Successful-call output tokens: 37,188.
+- Recorded successful-call cost: Rs 4.6300.
+- Average cost per successful model call: Rs 0.0538.
+- The 86 successful calls are model calls, not necessarily 86 unique documents.
+- Most common validation issue observed: document years before 1950 are rejected by the current `DocMeta.year` constraint. Repairs can leave the year null.
+- Valid but incorrect metadata example: The Companies Act, 2013 was extracted with `year` set to null, despite the year being present in its title.
+- Extraction was not completed for the full parsed corpus.
+
+### Day 09 outcome
+
+- Versioned classification prompts and the 20-question evaluation set are in place.
+- The best router prompt achieved 100% accuracy on the evaluation set.
+- Metadata extraction and usage tracking were verified.
+- Prompt-comparison token usage was not available in the recorded usage data.
+
+## Day 10 â€” Background ingestion, queue and worker
+
+### First ingestion run
+
+- Documents queued: 7.
+- Finished in approximately 30.7 seconds.
+- Done: 6.
+- Skipped: 0.
+- Failed: 1.
+- The failed document was a Parquet file with the error `unsupported_type`.
+- Approximate pace: 4.4 seconds per queued document.
+- Configuration: `INGEST_RPM = 12`, `INGEST_CONCURRENCY = 2`.
+
+### Worker kill and recovery test
+
+- Target: 20 queued documents.
+- The 20-document kill test was not performed because no new eligible downloaded documents were available.
+- The ingestion planner reported that all downloaded manifest documents were already ingested.
+- Worker interruption and restart recovery were not verified.
+- Duplicate-document SQL verification was not performed.
+
+### Dead-letter list
+
+| Stage | Items | What I did |
+|---|---:|---|
+| Parse | 2 | Retried the unsupported Parquet file. It failed again with `unsupported_type`. |
+
+### Live ingestion
+
+- ConsumerShield on Render: Not tested during this lab.
+- Request without the admin token: Not tested during this lab.
+
+### Week 2 capacity comparison
+
+- `docs/CAPACITY.md`: estimated 20,720,502 tokens and recorded 200 inspected PDF pages.
+- `docs/INGEST_REPORT.md`: 20,298,668 estimated tokens and 29,252 database pages.
+- Difference: 421,834 fewer tokens than estimated, approximately 2.04% below the capacity estimate.
+- The page counts are not directly comparable: one is inspected PDF pages and the other is pages stored in the database. The token figures also represent different corpus measurements.
+
+### Docker Compose and report
+
+- Added `REDIS_URL` to the shared Docker Compose environment.
+- Configured the API and worker to load optional `.env` values.
+- Added the ARQ worker as a separate Docker Compose service.
+- `docker compose config --quiet` passed.
+- Created `scripts/ingest_report.py`.
+- Generated `docs/INGEST_REPORT.md` from database information.
+- Report recorded 1,534 documents, 29,252 pages, 20,298,668 estimated tokens and 2 failed ingestion items.
+
+### One thing that went wrong today, and how I fixed it
+
+- The first ingestion API request returned an error. I restarted the API and used the explicit local API URL. The ingestion then processed 6 documents and recorded 1 unsupported Parquet file as failed.
+
+## D11 Â· Chunking: two strategies
+
+<!-- chunks:start -->
+| | fixed | structure |
+|---|---|---|
+| Documents | 1,534 | 1,534 |
+| Chunks | 60,240 | 84,112 |
+| Parents (bigger context) | 0 | 15,552 |
+| Tokens in all chunks | 23,741,007 | 20,179,086 |
+| Smallest | 60 | 1 |
+| 10% are below | 397 | 69 |
+| Median | 399 | 246 |
+| 90% are below | 399 | 387 |
+| Largest | 400 | 400 |
+| Tiny (under 20 tokens) | 0 | 955 |
+| Over the limit | 0 | 0 |
+| Exact duplicates | 25 | 2,149 |
+| Document with most chunks | The Income-tax Act, 1961 (4%) | The Income-tax Act, 1961 (3%) |
+| of kind `code` | 0 | 160 |
+| of kind `list` | 0 | 1,186 |
+| of kind `table` | 0 | 2,497 |
+| of kind `text` | 60,240 | 80,269 |
+
+Chunk limit: 400 tokens. Histogram (tokens: chunks):
+
+```text
+fixed
+       0-49                                0
+      50-99                                187
+    100-199                                426
+    200-299                                440
+    300-399 ############################## 59179
+    400-599                                8
+    600-999                                0
+      1000+                                0
+
+structure
+       0-49 ####                           4030
+      50-99 #########                      9598
+    100-199 ###################            20571
+    200-299 ###############                16084
+    300-399 ############################## 33148
+    400-599 #                              681
+    600-999                                0
+      1000+                                0
+```
+<!-- chunks:end -->
+
+### D11 Â· My decision
+
+Spot checks (5 per strategy, seed 11). For each: could it answer a question on its own?
+
+| # | Strategy | Document, page | Tokens | Makes sense alone? | Problem |
+|---|---|---|---:|---|---|
+| 1 | structure | National Company Limited Act, page 2 | 88 | Yes | Short but self-contained Section 10 |
+| 2 | structure | Manipur (Hill Areas) District Councils Act, page 7 | 373 | Partly | Starts mid-sentence; incomplete ending |
+| 3 | structure | National Tax Tribunal Act, page 13 | 266 | Partly | Sections 29â€“30 and schedule lack clear section context |
+| 4 | structure | Banaras Hindu University Act, page 8 | 396 | Partly | Repeated heading and amendment notes mixed in |
+| 5 | structure | Reformatory Schools Act, page 4 | 255 | Yes | Section 17 is understandable |
+| 6 | fixed | Black Money Act, page 8 | 399 | No | Starts mid-section and ends mid-sentence |
+| 7 | fixed | Indian Marine Act, page 4 | 399 | Partly | Combines Sections 23â€“25 |
+| 8 | fixed | Sir Jamsetjee Jejeebhoy Baronetcy Act, 1915, page 7 | 399 | No | Poor section context; starts mid-content |
+| 9 | fixed | Extradition Act, 1903, page 9 | 321 | No | OCR corruption and mixed section content |
+| 10 | fixed | Governors (Emoluments, Allowances and Privileges) Act, 1982, page 3 | 399 | Partly | Amendment notes mixed with Section 11 |
+
+- The chunk that holds the answer to my question 1 ("What rights does a consumer have under the Consumer Protection Act 2019?"): structure chunk 355262 (page 3), fixed chunk not found in the inspected results. I would rather show the model the structure chunk because it contains all six consumer rights together under Section 2(9).
+- I chose the structure strategy because it generally preserves section boundaries and legal context better than fixed chunking, despite some OCR and page-boundary problems.
+- Chunk size: 400 tokens, because it provides useful legal context while keeping chunks within the configured token limit.
+
+### One thing that went wrong today, and how I fixed it
+
+Some structure chunks initially exceeded the 400-token limit because combined block token estimates did not account accurately for separators and rounding. I improved splitting and tiny-block merging, updated the tests, rebuilt the structure chunks, and verified that no chunks exceed 400 tokens.
+
+### Additional observation
+
+- The histogram's `400-599` bucket includes chunks with exactly 400 tokens. The final statistics show zero chunks over the 400-token limit.
+- Structure chunking produced more chunks than fixed chunking, but it generally preserved legal section context better in the five inspected samples.
+- Some structure chunks are very small or contain OCR artefacts. These are areas for future improvement.
+
 <!-- prompts:start -->Prompt comparison
 Prompt	Accuracy	Correct	Misses
 classify_v1	55.0%	11/20	9

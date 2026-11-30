@@ -1,4 +1,4 @@
-"""One job = one document: get the file, parse it, extract its record, store everything.
+"""One job = one document: get the file, parse it, extract its record, cut it into chunks.
 
 A job can run twice (the worker died, or a retry). That is safe, because every step first
 checks what is already in the database: a document is identified by its content hash.
@@ -17,7 +17,9 @@ from arq import Retry
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from consumershield.db.chunks import ChunkRepository
 from consumershield.db.models import Document, IngestItem
+from consumershield.ingest.chunk import chunk_pages
 from consumershield.ingest.fetch import RETRYABLE, HostGate, Robots, Source, fetch_one
 from consumershield.ingest.parse import ParseError, parse_file
 from consumershield.ingest.store import document_id, save_document, save_failure
@@ -132,6 +134,9 @@ async def process(ctx: dict, session: AsyncSession, item: IngestItem) -> tuple[s
     pages = int(document.metadata_.get("pages", 0))
     task = ctx.get("extract")
     note = document.metadata_.get("extract") or {}
+    chunks = ChunkRepository(session)
+    problem = ""
+
     if task and (note.get("prompt") != task["version"] or "error" in note):
         await ctx["pace"].wait()
         text = await document_text(session, document, task["chars"])
@@ -145,8 +150,25 @@ async def process(ctx: dict, session: AsyncSession, item: IngestItem) -> tuple[s
         )
         await save(session, document, result, task["version"])
         if result.record is None:
-            raise Permanent(f"extract: {result.errors[-1][:200]}")
+            problem = f"extract: {result.errors[-1][:200]}"
+        else:
+            await chunks.refresh_metadata(document)
         status = "done"
+
+    settings = ctx["settings"]
+    if not await chunks.exists(document.id, settings.chunk_strategy):
+        pieces = chunk_pages(
+            await chunks.pages(document.id),
+            settings.chunk_strategy,
+            settings.chunk_tokens,
+            settings.chunk_overlap,
+        )
+        await chunks.replace(document, settings.chunk_strategy, pieces)
+        status = "done"
+
+    if problem:
+        raise Permanent(problem)
+
     return status, pages
 
 
