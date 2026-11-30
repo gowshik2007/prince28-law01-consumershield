@@ -523,11 +523,11 @@ sources=1 downloaded=0 skipped=1 blocked=0 failed=0 seconds=0.3
 - `data/raw/department-of-consumer-affairs/e-commerce-rules-1732703966-4db15cc1.pdf`: PyMuPDF extracted 36222 characters and 0 tables in 1.591s; pypdf extracted 35818 characters and 0 tables in 1.326s. Character counts alone do not establish extraction quality; inspect the actual content.
 - `data/raw/department-of-consumer-affairs/cp-act-2019-1732700731-e507b033.pdf`: Both parsers extracted almost identical readable legal content, including the Act title, Chapter I and Section 1. PyMuPDF extracted 127405 characters in 0.563s; pypdf extracted 127785 characters in 0.778s. PyMuPDF had slightly cleaner line formatting and was faster. The additional 380 characters from pypdf did not demonstrate a meaningful quality advantage.
 - `data/raw/central-consumer-protection-authority/ccpa-notification-1732707665-3103f017.pdf`: PyMuPDF extracted 37013 characters and 0 tables in 1.134s; pypdf extracted 36485 characters and 0 tables in 1.309s. Character counts alone do not establish extraction quality; inspect the actual content.
-- `data/raw/sample-scanned.pdf`: PyMuPDF extracted 0 characters and 0 tables in 0.038s; pypdf extracted 0 characters and 0 tables in 0.004s. Character counts alone do not establish extraction quality; inspect the actual content.
 - `data/processed/capacity_test_corpus.pdf`: PyMuPDF extracted 430983 characters and 0 tables in 0.951s; pypdf extracted 426913 characters and 0 tables in 1.796s. Character counts alone do not establish extraction quality; inspect the actual content.
 - `data/raw/Fitness Journal.html`: Trafilatura extracted 383 characters and 0 tables in 0.040s; Plain tag-stripping extracted 1337 characters and 0 tables in 0.007s. Character counts alone do not establish extraction quality; inspect the actual content.
 - `data/raw/sample-table-no-gridlines.pdf`: PyMuPDF extracted 555 characters and 0 tables in 0.025s; pypdf extracted 539 characters and 0 tables in 0.017s. Character counts alone do not establish extraction quality; inspect the actual content.
 - `data/raw/sample-multipage.pdf`: PyMuPDF extracted 7096 characters and 0 tables in 0.075s; pypdf extracted 6811 characters and 0 tables in 0.126s. Character counts alone do not establish extraction quality; inspect the actual content.
+- `data/raw/sample-scanned.pdf`: PyMuPDF extracted 0 characters and 0 tables in 0.038s; pypdf extracted 0 characters and 0 tables in 0.004s. Character counts alone do not establish extraction quality; inspect the actual content.
 - `data/raw/sample-scanned-table.pdf`: PyMuPDF extracted 0 characters and 0 tables in 0.050s; pypdf extracted 0 characters and 0 tables in 0.002s. Character counts alone do not establish extraction quality; inspect the actual content.
 
 ### Corpus limitation
@@ -539,7 +539,6 @@ sources=1 downloaded=0 skipped=1 blocked=0 failed=0 seconds=0.3
 
 - The ten-file comparison requirement is complete: 9 PDFs and 1 HTML file were compared.
 - The original separate 364-file corpus was not available; public sample PDFs were used to complete the ten-file comparison.
-
 
 ## D07 - Parsing my corpus
 
@@ -574,36 +573,41 @@ sources=1 downloaded=0 skipped=1 blocked=0 failed=0 seconds=0.3
 - I checked DNS resolution, waited for connectivity to recover, and reran the parser successfully. The second run confirmed 1,568 documents already parsed and zero failures.
 
 English vs Tamil token experiment:
-Hi (baseline): 233 tokens
-English message: 241 tokens
-Tamil message: 255 tokens
-English message tokens: 8
-Tamil message tokens: 22
-Tamil needs 2.75 times more tokens than English.
 
-Off-topic test:
-Question: Who won the 2011 cricket world cup?
-Result: Model replied "I am not sure."
-Expected: Decline off-topic questions in one sentence.
-Observation: It declined, but did not explain that cricket is outside ConsumerShield's subject.
+- Hi (baseline): 233 tokens
+- English message: 241 tokens
+- Tamil message: 255 tokens
+- English message tokens: 8
+- Tamil message tokens: 22
+- Tamil needs 2.75 times more tokens than English.
 
-Known-answer test 1:
-Question: What is the time limit for filing a consumer complaint under the Consumer Protection Act, 2019?
-Expected: Two years from the date the cause of action arises.
-Result: Model answered correctly (two years).
-Observation: Correct answer, but it was generated using Groq fallback.
+### Off-topic test
 
-Known-answer test 2:
-Question: Can a consumer complaint be filed after two years?
-Expected: Yes, if the District Commission is satisfied that there was sufficient cause for the delay.
-Result: Model mentioned a possible extension but described it too narrowly.
-Observation: Partially correct; needs more precise legal explanation.
+- Question: Who won the 2011 cricket world cup?
+- Result: Model replied "I am not sure."
+- Expected: Decline off-topic questions in one sentence.
+- Observation: It declined, but did not explain that cricket is outside ConsumerShield's subject.
 
-Usage and billing verification:
-- /v1/usage successfully displays daily calls, errors, fallbacks, tokens and estimated cost.
-- Neon llm_calls table records individual provider attempts.
-- Failed Gemini calls have status=error, tokens_in=0, tokens_out=0 and cost_inr=0.
-- Successful Groq fallback calls have status=ok and fallback_used=true.
+### Known-answer test 1
+
+- Question: What is the time limit for filing a consumer complaint under the Consumer Protection Act, 2019?
+- Expected: Two years from the date the cause of action arises.
+- Result: Model answered correctly (two years).
+- Observation: Correct answer, but it was generated using Groq fallback.
+
+### Known-answer test 2
+
+- Question: Can a consumer complaint be filed after two years?
+- Expected: Yes, if the District Commission is satisfied that there was sufficient cause for the delay.
+- Result: Model mentioned a possible extension but described it too narrowly.
+- Observation: Partially correct; needs more precise legal explanation.
+
+### Usage and billing verification
+
+- `/v1/usage` successfully displays daily calls, errors, fallbacks, tokens and estimated cost.
+- Neon `llm_calls` table records individual provider attempts.
+- Failed Gemini calls have `status=error`, `tokens_in=0`, `tokens_out=0` and `cost_inr=0`.
+- Successful Groq fallback calls have `status=ok` and `fallback_used=true`.
 - Latency and estimated cost are recorded.
 - Current estimated total cost: Rs 0.185.
 
@@ -801,7 +805,6 @@ Usage and billing verification:
 - Render API keys configured.
 - Final deployment and live URL testing remain pending.
 
-
 ### Live production streaming test
 
 - Production endpoint: `https://consumershield-82yz.onrender.com/v1/chat`
@@ -818,7 +821,6 @@ Usage and billing verification:
 
 **Result:** Live streaming successfully returned a response. The LLM gateway, fallback mechanism, and production usage tracking were verified.
 
-
 ## Prompt comparison
 
 | Prompt | Accuracy | Correct | Misses |
@@ -832,7 +834,6 @@ Usage and billing verification:
 
 - The Companies Act, 2013: the extracted `year` is null even though 2013 is explicit in the document title.
 - The Code of Civil Procedure, 1908: the extracted `year` is null. The DocMeta schema currently rejects years before 1950, so the valid year 1908 cannot be stored.
-
 
 ## Day 09 — Versioned prompts and metadata extraction
 
@@ -922,3 +923,82 @@ Usage and billing verification:
 ### One thing that went wrong today, and how I fixed it
 
 - The first ingestion API request returned an error. I restarted the API and used the explicit local API URL. The ingestion then processed 6 documents and recorded 1 unsupported Parquet file as failed.
+
+## D11 · Chunking: two strategies
+
+<!-- chunks:start -->
+| | fixed | structure |
+|---|---|---|
+| Documents | 1,534 | 1,534 |
+| Chunks | 60,240 | 84,112 |
+| Parents (bigger context) | 0 | 15,552 |
+| Tokens in all chunks | 23,741,007 | 20,179,086 |
+| Smallest | 60 | 1 |
+| 10% are below | 397 | 69 |
+| Median | 399 | 246 |
+| 90% are below | 399 | 387 |
+| Largest | 400 | 400 |
+| Tiny (under 20 tokens) | 0 | 955 |
+| Over the limit | 0 | 0 |
+| Exact duplicates | 25 | 2,149 |
+| Document with most chunks | The Income-tax Act, 1961 (4%) | The Income-tax Act, 1961 (3%) |
+| of kind `code` | 0 | 160 |
+| of kind `list` | 0 | 1,186 |
+| of kind `table` | 0 | 2,497 |
+| of kind `text` | 60,240 | 80,269 |
+
+Chunk limit: 400 tokens. Histogram (tokens: chunks):
+
+```text
+fixed
+       0-49                                0
+      50-99                                187
+    100-199                                426
+    200-299                                440
+    300-399 ############################## 59179
+    400-599                                8
+    600-999                                0
+      1000+                                0
+
+structure
+       0-49 ####                           4030
+      50-99 #########                      9598
+    100-199 ###################            20571
+    200-299 ###############                16084
+    300-399 ############################## 33148
+    400-599 #                              681
+    600-999                                0
+      1000+                                0
+```
+<!-- chunks:end -->
+
+### D11 · My decision
+
+Spot checks (5 per strategy, seed 11). For each: could it answer a question on its own?
+
+| # | Strategy | Document, page | Tokens | Makes sense alone? | Problem |
+|---|---|---|---:|---|---|
+| 1 | structure | National Company Limited Act, page 2 | 88 | Yes | Short but self-contained Section 10 |
+| 2 | structure | Manipur (Hill Areas) District Councils Act, page 7 | 373 | Partly | Starts mid-sentence; incomplete ending |
+| 3 | structure | National Tax Tribunal Act, page 13 | 266 | Partly | Sections 29–30 and schedule lack clear section context |
+| 4 | structure | Banaras Hindu University Act, page 8 | 396 | Partly | Repeated heading and amendment notes mixed in |
+| 5 | structure | Reformatory Schools Act, page 4 | 255 | Yes | Section 17 is understandable |
+| 6 | fixed | Black Money Act, page 8 | 399 | No | Starts mid-section and ends mid-sentence |
+| 7 | fixed | Indian Marine Act, page 4 | 399 | Partly | Combines Sections 23–25 |
+| 8 | fixed | Sir Jamsetjee Jejeebhoy Baronetcy Act, 1915, page 7 | 399 | No | Poor section context; starts mid-content |
+| 9 | fixed | Extradition Act, 1903, page 9 | 321 | No | OCR corruption and mixed section content |
+| 10 | fixed | Governors (Emoluments, Allowances and Privileges) Act, 1982, page 3 | 399 | Partly | Amendment notes mixed with Section 11 |
+
+- The chunk that holds the answer to my question 1 ("What rights does a consumer have under the Consumer Protection Act 2019?"): structure chunk 355262 (page 3), fixed chunk not found in the inspected results. I would rather show the model the structure chunk because it contains all six consumer rights together under Section 2(9).
+- I chose the structure strategy because it generally preserves section boundaries and legal context better than fixed chunking, despite some OCR and page-boundary problems.
+- Chunk size: 400 tokens, because it provides useful legal context while keeping chunks within the configured token limit.
+
+### One thing that went wrong today, and how I fixed it
+
+Some structure chunks initially exceeded the 400-token limit because combined block token estimates did not account accurately for separators and rounding. I improved splitting and tiny-block merging, updated the tests, rebuilt the structure chunks, and verified that no chunks exceed 400 tokens.
+
+### Additional observation
+
+- The histogram's `400-599` bucket includes chunks with exactly 400 tokens. The final statistics show zero chunks over the 400-token limit.
+- Structure chunking produced more chunks than fixed chunking, but it generally preserved legal section context better in the five inspected samples.
+- Some structure chunks are very small or contain OCR artefacts. These are areas for future improvement.
