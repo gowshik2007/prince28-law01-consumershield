@@ -4,6 +4,7 @@ from uuid import uuid4
 import pytest
 from sqlalchemy import func, select
 
+from consumershield.config import Settings
 from consumershield.db.chunks import ChunkRepository
 from consumershield.db.models import Chunk, Document, Page
 from consumershield.db.session import make_engine, make_sessionmaker
@@ -11,16 +12,8 @@ from consumershield.ingest.chunk import chunk_pages
 
 
 @pytest.fixture
-async def chunk_world():
+async def chunk_world(database_url):
     """A real PostgreSQL database for chunk repository integration tests."""
-    import os
-
-    from consumershield.config import Settings
-
-    database_url = os.environ.get("TEST_DATABASE_URL")
-    if not database_url:
-        pytest.skip("set TEST_DATABASE_URL to run integration tests")
-
     settings = Settings(
         app_env="ci",
         database_url=database_url,
